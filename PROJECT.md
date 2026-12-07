@@ -23,4 +23,6 @@ Giai đoạn 1: dùng một mình. Chia sẻ cho bạn bè/người dùng khác 
 ## Nhật ký
 - [x] Dựng dự án Vite, đẩy lên GitHub (private).
 - [x] Bản khởi đầu: chat giả, 3 theme, pet 3 trạng thái.
-- [ ] Việc tiếp theo: lưu lịch sử chat, thêm trang cài đặt, rồi mới nối AI thật qua gateway cục bộ.
+- [x] Lưu lịch sử chat cục bộ (localStorage, JSON có version) và nút xóa lịch sử.
+- [x] Gateway cục bộ trong Vite (`server/gatewayPlugin.mjs`), trang Cài đặt AI (Groq, OpenRouter, Gemini, Cerebras, Ollama, Tùy chỉnh, Demo), lưu key riêng trong `.ai-office.keys.json` (bị `.gitignore` chặn), và bảng Thống kê token + thời gian phản hồi.
+- [ ] Việc tiếp theo: gắn key miễn phí để test chat AI thật, tùy biến giao diện/cài đặt nâng cao (cảnh nền pixel, xuất/nhập JSON cấu hình).

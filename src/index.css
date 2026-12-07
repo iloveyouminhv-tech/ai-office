@@ -1,17 +1,17 @@
 /* Theme = các biến màu. Muốn thêm theme: thêm khối [data-theme] + một dòng trong themes.ts */
 :root, [data-theme='pink'] {
   --bg: #fdf3f8; --grid: #f6dcea; --panel: #ffffff; --ink: #2a1a2a; --muted: #8a6a82;
-  --accent: #ff4fa0; --accent-ink: #ffffff; --line: #2a1a2a; --ground: #ff4fa0;
+  --accent: #ff4fa0; --accent-ink: #ffffff; --line: #2a1a2a; --ground: #ff4fa0; --danger: #c62850;
   --pet-line: #2a1a2a; --pet-body: #fff0f7; --pet-eye: #c2185b; --pet-cheek: #ff8cc0;
 }
 [data-theme='night'] {
   --bg: #14121f; --grid: #1e1b30; --panel: #1d1a2e; --ink: #ece8ff; --muted: #9a93c4;
-  --accent: #7c6cff; --accent-ink: #ffffff; --line: #ece8ff; --ground: #3a2f8f;
+  --accent: #7c6cff; --accent-ink: #ffffff; --line: #ece8ff; --ground: #3a2f8f; --danger: #ff7b9c;
   --pet-line: #ece8ff; --pet-body: #2b2750; --pet-eye: #9cf0ff; --pet-cheek: #7c6cff;
 }
 [data-theme='mint'] {
   --bg: #effaf4; --grid: #d6efe1; --panel: #ffffff; --ink: #17332a; --muted: #5b8a78;
-  --accent: #1fb386; --accent-ink: #ffffff; --line: #17332a; --ground: #1fb386;
+  --accent: #1fb386; --accent-ink: #ffffff; --line: #17332a; --ground: #1fb386; --danger: #c62828;
   --pet-line: #17332a; --pet-body: #f4fff9; --pet-eye: #0b7a5a; --pet-cheek: #7fe0bc;
 }
 * { box-sizing: border-box; }
