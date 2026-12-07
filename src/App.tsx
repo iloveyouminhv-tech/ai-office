@@ -1,122 +1,99 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useEffect, useRef, useState } from 'react';
+import './App.css';
+import { Pet, STATE_LABEL, type PetState } from './Pet';
+import { DEFAULT_THEME, THEMES, type ThemeId } from './themes';
 
-function App() {
-  const [count, setCount] = useState(0)
+type Msg = { id: number; from: 'me' | 'ai'; text: string };
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+function loadTheme(): ThemeId {
+  try {
+    const t = localStorage.getItem('theme') as ThemeId | null;
+    if (t && THEMES.some((x) => x.id === t)) return t;
+  } catch {
+    /* bỏ qua nếu trình duyệt chặn lưu trữ */
+  }
+  return DEFAULT_THEME;
 }
 
-export default App
+export default function App() {
+  const [theme, setTheme] = useState<ThemeId>(loadTheme);
+  const [pet, setPet] = useState<PetState>('idle');
+  const [text, setText] = useState('');
+  const [msgs, setMsgs] = useState<Msg[]>([
+    { id: 0, from: 'ai', text: 'Chào bạn! Đây là bản thử, mình chưa nối AI thật. Hỏi gì đó để xem pet phản ứng nhé.' },
+  ]);
+  const endRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem('theme', theme);
+    } catch {
+      /* bỏ qua */
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ block: 'end' });
+  }, [msgs]);
+
+  function send() {
+    const t = text.trim();
+    if (!t || pet === 'thinking') return;
+    setText('');
+    setMsgs((m) => [...m, { id: Date.now(), from: 'me', text: t }]);
+    setPet('thinking');
+    // Chỗ này sau sẽ gọi AI thật qua gateway. Hiện chỉ trả lời giả.
+    setTimeout(() => {
+      setMsgs((m) => [...m, { id: Date.now() + 1, from: 'ai', text: `Bạn vừa hỏi: "${t}". Phần trả lời thật sẽ nằm ở đây.` }]);
+      setPet('happy');
+      setTimeout(() => setPet('idle'), 1500);
+    }, 1200);
+  }
+
+  return (
+    <div className="office">
+      <header className="top">
+        <h1>AI Office</h1>
+        <label className="theme-pick">
+          Giao diện
+          <select value={theme} onChange={(e) => setTheme(e.target.value as ThemeId)}>
+            {THEMES.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      </header>
+
+      <section className="stage" aria-live="polite">
+        <Pet state={pet} />
+        <p className="pet-status">{STATE_LABEL[pet]}</p>
+      </section>
+
+      <main className="chat">
+        <ul className="msgs">
+          {msgs.map((m) => (
+            <li key={m.id} className={`msg ${m.from}`}>
+              {m.text}
+            </li>
+          ))}
+          <div ref={endRef} />
+        </ul>
+        <div className="composer">
+          <input
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && send()}
+            placeholder="Hỏi nhân viên AI của bạn..."
+            aria-label="Tin nhắn"
+          />
+          <button onClick={send} disabled={!text.trim() || pet === 'thinking'}>
+            Gửi
+          </button>
+        </div>
+      </main>
+    </div>
+  );
+}
